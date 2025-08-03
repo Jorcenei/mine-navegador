@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini Navegador com AdBlock</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    iframe {
+      width: 100%;
+      height: 80vh;
+      border: 1px solid #ccc;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Mini Navegador com Bloqueador de Anúncios</h1>
+  <div class="controls">
+    <button id="voltar">⏪ Voltar</button>
+    <button id="avancar">⏩ Avançar</button>
+    <input type="text" id="url" placeholder="Digite a URL (ex: https://example.com)" />
+    <button id="ir">🌐 Ir</button>
+  </div>
+
+  <iframe id="navegador" src=""></iframe>
+
+  <script>
+    const urlInput = document.getElementById('url');
+    const iframe = document.getElementById('navegador');
+    const irBtn = document.getElementById('ir');
+    const voltarBtn = document.getElementById('voltar');
+    const avancarBtn = document.getElementById('avancar');
+
+    let historico = [];
+    let posicaoAtual = -1;
+
+    function navegarPara(url) {
+      if (!url.startsWith('https://')) {
+        alert("Por segurança, digite uma URL que comece com 'https://'");
+        return;
+      }
+
+      historico = historico.slice(0, posicaoAtual + 1);
+      historico.push(url);
+      posicaoAtual++;
+
+      iframe.src = url;
+      urlInput.value = url;
+    }
+
+    irBtn.onclick = () => {
+      const url = urlInput.value.trim();
+      if (url) {
+        navegarPara(url);
+      }
+    };
+
+    voltarBtn.onclick = () => {
+      if (posicaoAtual > 0) {
+        posicaoAtual--;
+        iframe.src = historico[posicaoAtual];
+        urlInput.value = historico[posicaoAtual];
+      } else {
+        alert("Não há páginas anteriores.");
+      }
+    };
+
+    avancarBtn.onclick = () => {
+      if (posicaoAtual < historico.length - 1) {
+        posicaoAtual++;
+        iframe.src = historico[posicaoAtual];
+        urlInput.value = historico[posicaoAtual];
+      } else {
+        alert("Não há páginas seguintes.");
+      }
+    };
+
+    // Bloqueador de anúncios básico
+    iframe.addEventListener("load", () => {
+      try {
+        const css = \`
+          iframe[src*="ads"],
+          [class*="ad"],
+          [id*="ad"],
+          [class*="banner"],
+          [id*="sponsor"],
+          [class*="sponsor"],
+          [class*="promo"],
+          [id*="popup"] {
+            display: none !important;
+          }
+        \`;
+        const doc = iframe.contentWindow.document;
+        const style = doc.createElement('style');
+        style.innerHTML = css;
+        doc.head.appendChild(style);
+      } catch (e) {
+        console.warn("Não foi possível aplicar o bloqueador de anúncios neste site (possivelmente por política de segurança do navegador).");
+      }
+    });
+  </script>
+
+</body>
+</html>
